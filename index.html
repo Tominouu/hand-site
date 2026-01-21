@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Hand Tracking Holographic UI</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      background: radial-gradient(ellipse at bottom, #1a1a2e 0%, #0a0a0a 100%);
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+      color: #ffffff;
+    }
+
+    video, canvas {
+      position: absolute;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      transform: scaleX(-1);
+    }
+
+    #drawCanvas { z-index: 1; }
+    #uiCanvas { z-index: 2; pointer-events: none; }
+    video { 
+      z-index: 0; 
+      opacity: 0.65; 
+      filter: grayscale(0.3) contrast(1.1);
+    }
+
+    /* Interface glassmorphism */
+    .hud {
+      position: fixed;
+      z-index: 10;
+      pointer-events: none;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    #topBar {
+      top: 16px;
+      left: 16px;
+      right: 16px;
+      height: 56px;
+      background: rgba(15, 15, 25, 0.4);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    #status {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #00ff88, #00d4aa);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.6),
+                  0 0 24px rgba(0, 255, 136, 0.3),
+                  inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { 
+        transform: scale(1);
+        box-shadow: 0 0 12px rgba(0, 255, 136, 0.6),
+                    0 0 24px rgba(0, 255, 136, 0.3),
+                    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      }
+      50% { 
+        transform: scale(1.15);
+        box-shadow: 0 0 16px rgba(0, 255, 136, 0.8),
+                    0 0 32px rgba(0, 255, 136, 0.5),
+                    inset 0 1px 2px rgba(255, 255, 255, 0.5);
+      }
+    }
+
+    #bottomBar {
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: auto;
+      height: 48px;
+      background: rgba(15, 15, 25, 0.4);
+      backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 0 20px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4),
+                  inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .hint {
+      padding: 8px 16px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .hint:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.1);
+      transform: translateY(-1px);
+    }
+
+    .hint span {
+      color: rgba(255, 255, 255, 0.95);
+      margin-left: 8px;
+      font-weight: 500;
+    }
+  </style>
+</head>
+<body>
+
+<video id="video" autoplay playsinline></video>
+<canvas id="drawCanvas"></canvas>
+<canvas id="uiCanvas"></canvas>
+
+<div id="topBar" class="hud">
+  <div id="status">
+    <div class="status-dot"></div>
+    <span id="modeText">STANDBY</span>
+  </div>
+  <div id="info">
+    <span id="handCount">0 HAND</span>
+  </div>
+</div>
+
+<div id="bottomBar" class="hud">
+  <div class="hint">L <span>Menu</span></div>
+  <div class="hint">R <span>Action</span></div>
+  <div class="hint">Pinch <span>Select</span></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4/hands.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/pose.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils@0.3/camera_utils.js"></script>
+<script src="script.js"></script>
+
+</body>
+</html>
